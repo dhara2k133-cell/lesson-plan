@@ -26,6 +26,14 @@ ul{margin:.15em 0;padding-left:1.4em}p{margin:.15em 0}
 .line{border-bottom:1px dotted #000;height:1.7em}
 .sign{display:flex;justify-content:space-between;margin-top:2.4em;font-weight:bold}
 #bar{display:none;position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:3px solid #000;padding:8px 10px;text-align:center;font-family:system-ui,"Nirmala UI","Noto Sans Tamil",sans-serif}#bar label{font-size:13px;font-weight:bold;display:block;max-width:520px;margin:0 auto;text-align:left}#bar button{margin-top:6px}#st{font-size:14px;margin:8px 0}#dlg{display:none;position:fixed;left:0;top:0;right:0;bottom:0;background:#fff;overflow:auto;padding:14px;z-index:5;text-align:center;font-family:system-ui,"Nirmala UI","Noto Sans Tamil",sans-serif}#dh{font-weight:bold}#pv img{width:100%;max-width:600px;border:1px solid #000;margin-bottom:8px}body.has{padding-bottom:80px}body.has #bar{display:block}
+@media screen{
+body.m .page{width:auto;height:auto;overflow:visible;margin:8px;padding:12px;border:2px solid #000}
+body.m .page svg.b{display:none}
+body.m .inner{position:static;width:auto;height:auto;overflow:visible}
+body.m .flow{font-size:16px!important;line-height:1.45;overflow-wrap:break-word}
+body.m .flow table{font-size:.85em}body.m .flow td,body.m .flow th{padding:2px 4px}
+body.m .map tr,body.m .map td{display:block;width:auto}
+}
 @media print{body.has #bar,#dlg{display:none!important}body.has{padding:0}@page{size:A4;margin:0}body{background:#fff}#form{display:none}#wrap{overflow:visible;zoom:1!important}.page{margin:0;page-break-after:always;break-after:page;height:296.6mm}.page:last-child{page-break-after:auto;break-after:auto}}
 </style></head><body>
 <div id="form">
@@ -149,26 +157,29 @@ function make(){
   H(13)+'<p>'+L.goal+'</p><p>'+L.part+'</p><p>'+L.next+'</p><div class="line"></div><div class="line"></div><div class="sign"><span>'+L.sg[0]+'</span><span>'+L.sg[1]+'</span></div>';
  $('wrap').innerHTML=page(p1)+page(p2);
  fit();shrink();
- document.body.className='has';
+ document.body.classList.add('has');
  try{localStorage.setItem('lp',JSON.stringify({n:$('name').value,s:$('sec').value,m:$('med').value,c:c}))}catch(e){}
 }
-function shrink(){$('wrap').style.zoom=Math.min(1,document.documentElement.clientWidth/810)}
+function shrink(){document.body.classList.toggle('m',document.documentElement.clientWidth<810)}
+function a4(run){var b=document.body,on=b.classList.contains('m');b.classList.remove('m');try{return run()}finally{if(on)b.classList.add('m')}}
 window.addEventListener('resize',shrink);
-function fit(){var over=false;
+function fit(){return a4(fitA4)}
+function fitA4(){var over=false;
  [].forEach.call(document.querySelectorAll('.inner'),function(box){var f=box.firstChild,s=12.5;f.style.fontSize=s+'pt';
   while(f.offsetHeight>box.clientHeight&&s>9){s-=.25;f.style.fontSize=s+'pt'}
   if(f.offsetHeight>box.clientHeight)over=true;});
  if(over)$('msg').textContent='Too much for 2 pages: choose fewer headings (or shorten the text you added).';
  return !over}
 
-$('cls').onchange=$('sub').onchange=function(){setSub();$('wrap').innerHTML='';document.body.className='';$('ch').value='';fillCh();fillSec();syncPages()};
+$('cls').onchange=$('sub').onchange=function(){setSub();$('wrap').innerHTML='';document.body.classList.remove('has');$('ch').value='';fillCh();fillSec();syncPages()};
 $('med').onchange=function(){var a=$('from').value,b=$('to').value;fillCh();fillSec();$('from').value=a;$('to').value=b;if($('wrap').firstChild)make()};
 $('ch').onchange=function(){fillSec();syncPages()};
 $('from').onchange=$('to').onchange=syncPages;
 $('pf').onchange=$('pt').onchange=fromPages;
 $('make').onclick=function(){$('msg').textContent='';make();$('wrap').scrollIntoView()};
 function defName(){return 'Lesson Plan Std '+key()+'-'+$('sec').value+' '+$('date').value}
-function pageJpeg(el){
+function pageJpeg(el){return a4(function(){return jpegA4(el)})}
+function jpegA4(el){
  var wrap=$('wrap'),z=wrap.style.zoom;wrap.style.zoom=1;
  var W=1654,H=2339,cv=document.createElement('canvas');cv.width=W;cv.height=H;
  var g=cv.getContext('2d'),P=el.getBoundingClientRect(),k=W/P.width;
