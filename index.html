@@ -21,7 +21,8 @@ table{border-collapse:collapse;width:100%}td,th{border:1px solid #000;padding:1p
 ul{margin:.15em 0;padding-left:1.4em}p{margin:.15em 0}
 .map{text-align:center}.map .c{display:inline-block;border:2px double #000;border-width:4px;border-radius:14px;padding:2px 14px;font-weight:bold}
 .map .stem{width:0;height:8px;border-left:1.5px solid #000;margin:0 auto}
-.map table{table-layout:fixed}.map td{border:0;border-top:1.5px solid #000;text-align:center;padding:5px 3px 0;font-size:.9em}
+.map table{table-layout:fixed}.map td{border:0;border-top:1.5px solid #000;text-align:left;padding:5px 3px 0;font-size:.95em}
+.map td div{min-height:2em}.tlm{font-size:.95em}
 .map td div{border:1px solid #000;border-radius:8px;padding:2px 4px}
 .line{border-bottom:1px dotted #000;height:1.7em}
 .sign{display:flex;justify-content:space-between;margin-top:2.4em;font-weight:bold}
@@ -128,6 +129,19 @@ function border(){var c='<path d="M9 24V9H24M13 22Q13 13 22 13M9 17Q17 17 17 9" 
  c+'<g transform="translate(210 0) scale(-1 1)">'+c+'</g><g transform="translate(0 297) scale(1 -1)">'+c+'</g><g transform="translate(210 297) scale(-1 -1)">'+c+'</g></svg>'}
 function page(b){return '<div class="page">'+border()+'<div class="inner"><div class="flow" contenteditable="true">'+b+'</div></div><div class="by">Created by Sudhan J</div></div>'}
 
+var X=[{aid:'Teaching aid',use:'How it is used',when:'When',tb:'Textbook, pages ',tbu:'Read the definitions and discuss the solved examples',bb:'Blackboard and coloured chalk',bbu:'Write each key idea and work out one example step by step',spu:'Show and demonstrate: ',ch:'Concept chart (chart paper)',chu:'Key points of every sub-topic, displayed in the classroom',qc:'Question cards',quc:'One textbook question on each card; each group picks a card and answers',rl:'Real-life pictures / objects',rlu:'Connect the lesson with daily life: ',w:['Teaching','Explanation','Demonstration','Recap','Group work','Introduction'],key:'Key idea: ',ex:'Try this: ',bk:'Textbook page ',pv:'Link to earlier learning',life:'In daily life',act:'Class activity'},
+{aid:'துணைக்கருவி',use:'பயன்படுத்தும் முறை',when:'எப்போது',tb:'பாடநூல், பக்கம் ',tbu:'வரையறைகளை வாசித்தல்; எடுத்துக்காட்டுகளைக் கலந்துரையாடல்',bb:'கரும்பலகை, வண்ணச் சுண்ணக்கட்டி',bbu:'ஒவ்வொரு முக்கியக் கருத்தையும் எழுதி, ஓர் எடுத்துக்காட்டைப் படிப்படியாகச் செய்து காட்டுதல்',spu:'காட்டி விளக்குதல்: ',ch:'கருத்து விளக்கப்படம்',chu:'ஒவ்வொரு துணைத் தலைப்பின் முக்கியக் குறிப்புகளையும் வகுப்பறையில் காட்சிப்படுத்துதல்',qc:'வினா அட்டைகள்',quc:'அட்டைக்கு ஒரு பாடநூல் வினா; குழுக்கள் ஓர் அட்டையை எடுத்து விடையளித்தல்',rl:'வாழ்வியல் படங்கள் / பொருள்கள்',rlu:'பாடத்தை அன்றாட வாழ்வுடன் இணைத்தல்: ',w:['கற்பித்தல்','விளக்கம்','செய்துகாட்டல்','மீள்பார்வை','குழுச் செயல்','அறிமுகம்'],key:'முக்கியக் கருத்து: ',ex:'முயன்று பார்: ',bk:'பாடநூல் பக்கம் ',pv:'முன்னறிவுடன் இணைப்பு',life:'அன்றாட வாழ்வில்',act:'வகுப்பறைச் செயல்பாடு'}];
+function tlmTable(x,ch,m,titles,pf,pt){
+ var r=[[x.tb+pf+' – '+pt,x.tbu,x.w[0]],[x.bb,x.bbu,x.w[1]],[esc(ch.tlm[m]),x.spu+titles.join(', '),x.w[2]],[x.ch,x.chu,x.w[3]],[x.qc,x.quc,x.w[4]],[x.rl,x.rlu+esc(ch.life[m]),x.w[5]]];
+ return '<table class="tlm"><tr><th style="width:30%">'+x.aid+'</th><th>'+x.use+'</th><th style="width:17%">'+x.when+'</th></tr>'+r.map(function(a){return '<tr><td><b>'+a[0]+'</b></td><td>'+a[1]+'</td><td>'+a[2]+'</td></tr>'}).join('')+'</table>'}
+function mindMap(x,ch,m,secs,prev,center){
+ var br=secs.slice(0,8).map(function(s){return '<b>'+(s.id?s.id+' ':'')+esc(s.t[m])+'</b><br>'+x.key+esc(s.k[m])+'<br>'+x.ex+esc(s.q[m])+'<br><small>'+x.bk+s.p+(s.e>s.p?' – '+s.e:'')+'</small>'});
+ br.push('<b>'+x.pv+'</b><br>'+esc(prev.t[m])+'<br>'+esc(prev.q[m]));
+ br.push('<b>'+x.life+'</b><br>'+esc(ch.life[m]));
+ br.push('<b>'+x.act+'</b><br>'+esc(ch.act[m]));
+ var rows='';for(var i=0;i<br.length;i+=2)rows+='<tr>'+(br[i+1]?'<td><div>'+br[i]+'</div></td><td><div>'+br[i+1]+'</div></td>':'<td colspan="2"><div>'+br[i]+'</div></td>')+'</tr>';
+ return '<div class="map"><div class="c">'+center+'</div><div class="stem"></div><table>'+rows+'</table></div>'}
+
 function make(){
  var c=$('cls').value,dk=key(),sb=$('sub').value,m=med(),L=sb?Object.assign({},T[1],NM):T[m],ci=+$('ch').value,ch=D[dk][ci],a=+$('from').value,b=+$('to').value;
  var secs=ch.s.slice(a,b+1),main=secs.slice(0,5),first=secs[0];
@@ -144,7 +158,6 @@ function make(){
  opts.splice(at,0,first.k[m]);
  var H=function(n){return '<h3>'+n+'. '+L.h[n-1]+'</h3>'};
  var keys=secs.slice(0,7).map(function(s){return '<b>'+(s.id?s.id+' ':'')+esc(s.t[m])+':</b> '+esc(s.k[m])});
- var nodes=(secs.length>1?secs.slice(0,5).map(function(s){return '<b>'+esc(s.t[m])+'</b>'+(secs.length<4?'<br>'+esc(s.k[m]):'')}):first.k[m].split(/[;।]\s*/).slice(0,4).map(esc).concat([esc(ch.life[m].split(',')[0])]));
  var p1='<h2>'+L.title+'</h2><table>'+
   '<tr><th>'+L.name+'</th><td>'+esc($('name').value||'____________')+'</td><th>'+L.date+'</th><td>'+d+'</td></tr>'+
   '<tr><th>'+L.cls+'</th><td>'+c+' – '+esc($('sec').value)+'</td><th>'+L.sub+'</th><td>'+(sb?SN[sb]:L.maths)+'</td></tr>'+
@@ -152,17 +165,18 @@ function make(){
   '<tr><th>'+L.topic+'</th><td colspan="3">'+short+'</td></tr><tr><th>'+L.st+'</th><td colspan="3">'+secs.map(function(s){return (s.id?s.id+' ':'')+esc(s.t[m])}).join('; ')+'</td></tr></table>'+
   H(1)+'<p>'+L.obj+'</p>'+ul(main.map(function(s){return loTag(dk,s)+L.u(esc(s.t[m]))}).concat([L.solve]))+
   H(2)+'<p>'+L.prior+'</p>'+ul([esc(prev.t[m])+' — '+esc(prev.q[m])])+
-  H(3)+'<p>'+L.tlm+esc(ch.tlm[m])+'.</p>'+H(4)+ul(keys)+
+  H(3)+tlmTable(X[m],ch,m,titles,pf,pt)+H(4)+ul(keys)+
   H(5)+'<p>'+(m?L.mot+esc(first.t[m])+L.mot2:L.mot+esc(first.t[m])+' in daily life'+L.mot2)+esc(prev.q[m])+' ('+esc(ch.life[m])+')</p>'+
-  H(6)+'<div class="map"><div class="c">'+(secs.length>1?esc(ch.t[m]):titles[0])+'</div><div class="stem"></div><table><tr>'+nodes.map(function(n){return '<td><div>'+n+'</div></td>'}).join('')+'</tr></table></div>';
- var p2=H(7)+'<table><tr><th style="width:27%">'+L.ta+' (15 '+L.min+')</th><td>'+L.tat+'</td></tr><tr><th>'+L.sa+' (10 '+L.min+')</th><td>'+L.sat+'</td></tr><tr><th>'+L.ga+' (10 '+L.min+')</th><td>'+esc(ch.act[m])+'.</td></tr></table>'+
+  '';
+ var p2=H(6)+mindMap(X[m],ch,m,secs,prev,secs.length>1?esc(ch.t[m]):titles[0])+H(7)+'<table><tr><th style="width:27%">'+L.ta+' (15 '+L.min+')</th><td>'+L.tat+'</td></tr><tr><th>'+L.sa+' (10 '+L.min+')</th><td>'+L.sat+'</td></tr><tr><th>'+L.ga+' (10 '+L.min+')</th><td>'+esc(ch.act[m])+'.</td></tr></table>'+
   H(8)+'<p>'+L.con+main.slice(0,3).map(function(s){return esc(s.k[m])}).join(' | ')+'</p>'+
   H(9)+'<p>'+esc(ch.life[m])+'.</p>'+
-  H(10)+'<p><b>1. '+L.mcq+'“'+esc(first.t[m])+'”?</b><br>'+opts.map(function(o,i){return '('+'abcd'[i]+') '+esc(o)}).join('<br>')+'<br><small>'+L.ans+': ('+'abcd'[at]+')</small></p>'+
+  '';
+ var p3=H(10)+'<p><b>1. '+L.mcq+'“'+esc(first.t[m])+'”?</b><br>'+opts.map(function(o,i){return '('+'abcd'[i]+') '+esc(o)}).join('<br>')+'<br><small>'+L.ans+': ('+'abcd'[at]+')</small></p>'+
   '<p><b>'+L.sa2+':</b></p>'+ul(main.map(function(s){return esc(s.q[m])}))+'<p><b>'+L.la+':</b> '+L.exp(esc(first.t[m]))+'</p>'+
   H(11)+ul(L.rem)+H(12)+ul(L.fu(pf,pt,short))+
   H(13)+'<p>'+L.goal+'</p><p>'+L.part+'</p><p>'+L.next+'</p><div class="line"></div><div class="line"></div><div class="sign"><span>'+L.sg[0]+'</span><span>'+L.sg[1]+'</span></div>';
- $('wrap').innerHTML=page(p1)+page(p2);
+ $('wrap').innerHTML=page(p1)+page(p2)+page(p3);
  fit();shrink();
  document.body.classList.add('has');
  try{localStorage.setItem('lp',JSON.stringify({n:$('name').value,s:$('sec').value,m:$('med').value,c:c}))}catch(e){}
@@ -175,7 +189,7 @@ function fitA4(){var over=false;
  [].forEach.call(document.querySelectorAll('.inner'),function(box){var f=box.firstChild,s=12.5;f.style.fontSize=s+'pt';
   while(f.offsetHeight>box.clientHeight&&s>9){s-=.25;f.style.fontSize=s+'pt'}
   if(f.offsetHeight>box.clientHeight)over=true;});
- if(over)$('msg').textContent='Too much for 2 pages: choose fewer headings (or shorten the text you added).';
+ if(over)$('msg').textContent='Too much for 3 pages: choose fewer headings (or shorten the text you added).';
  return !over}
 
 $('cls').onchange=$('sub').onchange=function(){setSub();$('wrap').innerHTML='';document.body.classList.remove('has');$('ch').value='';fillCh();fillSec();syncPages()};
