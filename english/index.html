@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Notes of Lesson – Std 6 to 10</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,"Noto Sans Tamil",Helvetica,sans-serif;background:#eef1fb;color:#1c1c2b}
+#panel{max-width:794px;margin:10px auto;background:#fff;border-radius:14px;padding:14px;box-shadow:0 3px 14px #0002}
+#panel h1{font-size:20px;color:#4527a0;text-align:center;margin-bottom:10px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+label{font-size:13px;font-weight:bold;display:block;color:#333}
+input,select{width:100%;padding:9px;font-size:15px;border:2px solid #b39ddb;border-radius:8px;margin-top:3px;background:#fff}
+#los{margin-top:8px;font-size:13px}#los summary{font-weight:bold;cursor:pointer;padding:6px 0;color:#c00}
+#lolist label{font-weight:normal;display:flex;gap:6px;padding:3px 0}#lolist input{width:auto;margin:0}
+.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{flex:1;min-width:130px;padding:12px;border:0;border-radius:9px;color:#fff;font-size:15px;font-weight:bold;cursor:pointer;background:#5e35b1}
+#bPdf{background:#c62828}#bPrint{background:#00796b}
+#msg{font-size:13px;margin-top:6px;text-align:center;color:#555}
+#holder{width:100%;overflow:hidden}#pages{width:794px;transform-origin:top left}
+.page{width:794px;height:1122px;background:#fff;position:relative;overflow:hidden;margin:0 0 14px;padding:30px 34px 34px}
+.page>svg.frame{position:absolute;left:0;top:0}
+.body{position:relative;height:100%;overflow:hidden;font-size:15px;line-height:1.38;outline:none}
+.title{text-align:center;background:#4527a0;color:#fff;border-radius:12px;padding:7px;font-size:1.45em;font-weight:bold;letter-spacing:1px}
+.sub{text-align:center;color:#ad1457;font-weight:bold;margin:3px 0 5px}
+table{width:100%;border-collapse:collapse;margin-bottom:6px}td,th{border:1.5px solid #7e57c2;padding:3px 7px;text-align:left;vertical-align:top}
+th{background:#ede7f6;width:17%}
+.part{font-weight:bold;color:#fff;background:#00897b;border-radius:20px;padding:2px 14px;display:inline-block;margin:5px 0 3px}
+.sec{border:1.5px solid;border-left-width:7px;border-radius:9px;padding:4px 10px;margin:5px 0}
+.sec h3{font-size:1.04em;margin-bottom:2px}
+.c0{border-color:#1e88e5;background:#f1f8fe}.c1{border-color:#f4511e;background:#fff5f1}.c2{border-color:#43a047;background:#f3faf3}.c3{border-color:#8e24aa;background:#faf2fc}.c4{border-color:#f9a825;background:#fffcef}
+ul,ol{padding-left:20px}
+.lo{color:#d50000;font-weight:bold}
+.pic{display:block;margin:4px auto;border-radius:12px}
+.map{position:relative;width:704px;height:284px;margin:0 auto}
+.map svg{position:absolute;left:0;top:0}
+.node{position:absolute;width:232px;border:2px solid;border-radius:12px;padding:4px 8px;font-size:.88em;background:#fff;line-height:1.25}
+.hub{position:absolute;left:272px;top:88px;width:160px;height:74px;border-radius:40px;background:#4527a0;color:#fff;font-weight:bold;display:flex;align-items:center;justify-content:center;text-align:center;padding:6px;font-size:.92em;line-height:1.2}
+.sign{display:flex;justify-content:space-between;margin-top:34px;font-weight:bold}
+.credit{text-align:center;font-size:11px;color:#6a1b9a;margin-top:8px}
+@page{size:A4;margin:0}
+@media print{body{background:#fff}#panel{display:none}#holder{height:auto!important;overflow:visible}#pages{transform:none!important;zoom:1}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}.page{margin:0;break-after:page;height:1120px}.page:last-child{break-after:auto}}
+</style></head><body>
+<div id="panel">
+<h1>📘 English Notes of Lesson Maker (Std 6 – 10)</h1>
+<div class="g">
+<label>Teacher name<input id="tn" placeholder="Your name"></label>
+<label>Class<select id="cl"></select></label>
+<label>Section<input id="sn" placeholder="A" maxlength="10"></label>
+<label>Date<input type="date" id="dt"></label>
+<label>Unit<select id="un"></select></label>
+<label style="grid-column:1/-1">Lesson<select id="ls"></select></label>
+<label style="grid-column:1/-1">School (optional)<input id="sc"></label>
+</div>
+<details id="los"><summary>LO numbers (tap to change)</summary><div id="lolist"></div></details>
+<div class="btns"><button id="bGen">✨ Create Lesson Plan</button><button id="bPdf">⬇ PDF Generator</button><button id="bPrint">🖨 Print</button></div>
+<div id="msg">You can tap any text in the plan and edit it before saving.</div>
+</div>
+<div id="holder"><div id="pages"></div></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="lo.js"></script>
+<script src="lessons.js"></script>
+<script>
+const L=RAW.trim().split('\n').map(r=>{const a=r.split('|');return{c:+a[0],u:+a[1],t:a[2],title:a[3],by:a[4],scene:a[5],pts:a[6].split(';'),words:a[7].split(';').map(w=>w.split('=')),q:a[8],life:a[9]}});
+const TYPE={P:'Prose',M:'Poem',S:'Supplementary',D:'Play'};
+const DEF={6:{P:[605,607,608],M:[602,608,607],S:[605,607,613],D:[601,605,610]},
+7:{P:[708,709,713],M:[702,710,713],S:[709,715,720],D:[703,702,720]},
+8:{P:[813,814,816],M:[808,815,816],S:[814,817,823],D:[810,825,814]},
+9:{P:[907,908,919],M:[906,922,902],S:[920,909,914],D:[911,905,920]},
+10:{P:[1007,1002,1023],M:[1009,1027,1002],S:[1008,1015,1011],D:[1031,1008,1003]}};
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const ul=a=>'<ul>'+a.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+const cur=()=>L[+$('ls').value];
+
+function scene(k,w=704,h=104){
+ const R=(x,y,a,b,f,r=0)=>`<rect x="${x}" y="${y}" width="${a}" height="${b}" rx="${r}" fill="${f}"/>`,
+ C=(x,y,r,f)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${f}"/>`, P=(d,f,s='none',sw=0)=>`<path d="${d}" fill="${f}" stroke="${s}" stroke-width="${sw}"/>`;
+ const night=k=='space', sky=night?'#1a237e':'#bbe6fb';
+ let o=R(0,0,w,h,sky)+C(640,28,18,night?'#fff9c4':'#ffca28');
+ const cloud=(x,y)=>C(x,y,13,'#fff')+C(x+16,y-6,17,'#fff')+C(x+34,y,13,'#fff');
+ const tree=(x,y,s=1)=>R(x-4*s,y,8*s,28*s,'#6d4c41')+C(x,y-6*s,18*s,'#2e7d32')+C(x-13*s,y+4*s,13*s,'#43a047')+C(x+13*s,y+4*s,13*s,'#66bb6a');
+ const kid=(x,y,col)=>C(x,y,8,'#f2b48a')+P(`M${x-8} ${y-2}Q${x} ${y-15} ${x+8} ${y-2}`,'#3e2723')+R(x-8,y+9,16,19,col,5)+P(`M${x-4} ${y+28}v10M${x+4} ${y+28}v10M${x-8} ${y+13}l-8 9M${x+8} ${y+13}l8 9`,'none','#5d4037',3);
+ if(!night)o+=cloud(90,26)+cloud(430,22);
+ if(night){for(let i=0;i<40;i++)o+=C((i*97)%700+4,(i*37)%66+4,i%3?1.2:2,'#fff');o+=P('M0 104V80Q180 62 360 82T704 74V104Z','#9e9e9e')+C(190,42,20,'#7e57c2')+P('M158 46Q190 28 224 40','none','#ffcc80',4)+P('M400 70L418 22L436 70Z','#eceff1')+P('M400 70l-10 14h20zM436 70l10 14h-20z','#e53935')+C(418,48,7,'#29b6f6')+P('M410 72q8 26 16 0Z','#ff9800')+C(520,36,7,'#fff')+P('M515 36L450 12L513 30Z','#fff59d')}
+ else if(k=='sea'){o+=R(0,66,w,38,'#1e88e5');for(let x=0;x<w;x+=44)o+=P(`M${x} 74q11 -10 22 0t22 0`,'none','#bbdefb',3);o+=P('M250 68h150l-24 22h-102Z','#8d4e2a')+R(322,16,4,52,'#5d4037')+P('M320 20L268 62h52Z','#fff')+P('M328 24l48 38h-48Z','#ef5350')+P('M150 30q10 -12 20 0q10 -12 20 0','none','#37474f',3)+P('M540 100q30 -40 70 -6l18 -14v30l-18 -12q-36 28 -70 2Z','#ff7043')}
+ else if(k=='journey'){o+=P('M0 90L120 36L230 90ZM160 90L290 44L420 90Z','#81c784')+R(0,86,w,18,'#8d6e63');o+=R(180,44,70,40,'#c62828',6)+R(186,28,30,18,'#c62828',3)+R(232,30,12,16,'#263238')+C(246,20,9,'#eceff1')+C(262,12,12,'#eceff1');for(let i=0;i<3;i++){o+=R(258+i*90,52,82,32,['#1565c0','#2e7d32','#ef6c00'][i],6);for(let j=0;j<3;j++)o+=R(268+i*90+j*24,60,16,12,'#fff',2)}for(let i=0;i<12;i++)o+=C(196+i*31,86,8,'#263238');o+=tree(590,58)}
+ else if(k=='home'){o+=R(0,86,w,18,'#7cb342')+R(280,44,130,46,'#ffcc80')+P('M268 46L345 8L422 46Z','#d84315')+R(332,60,26,30,'#6d4c41')+R(292,56,26,20,'#4fc3f7',3)+R(372,56,26,20,'#4fc3f7',3)+tree(200,58)+tree(500,62,.9)+kid(455,50,'#e91e63')+kid(560,52,'#3949ab')}
+ else if(k=='books'){o+=R(0,86,w,18,'#a1887f');const col=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00897b'];for(let i=0;i<9;i++){const hh=38+(i*13)%24;o+=R(110+i*22,86-hh,19,hh,col[i%6],2)+R(113+i*22,92-hh,13,4,'#fff')}o+=P('M370 82Q410 58 450 76Q490 58 530 82L530 48Q490 26 450 46Q410 26 370 48Z','#fff','#5e35b1',3)+P('M450 46v30','none','#5e35b1',2);for(let i=0;i<3;i++)o+=P(`M384 ${50+i*8}q26 -10 52 0M464 ${50+i*8}q26 -10 52 0`,'none','#9e9e9e',2);o+=kid(590,48,'#00838f')}
+ else if(k=='tech'){o+=R(0,86,w,18,'#90a4ae')+R(270,18,160,62,'#263238',8)+R(278,26,144,46,'#80deea')+P('M250 92h200l-20 -12h-160Z','#546e7a')+P('M320 52l16 -14M320 52l16 14M380 52l-16 -14M380 52l-16 14','none','#006064',4)+C(180,44,22,'#ffd54f')+R(170,64,20,12,'#757575',3)+P('M180 12v-10M148 44h-12M212 44h12M156 20l-8 -8M204 20l8 -8','none','#f57f17',3)+C(520,52,20,'#7e57c2')+C(520,52,8,'#fff')+C(555,72,13,'#ef5350')+C(555,72,5,'#fff')+kid(610,48,'#43a047')}
+ else if(k=='hero'){o+=R(0,86,w,18,'#66bb6a')+R(300,62,104,26,'#ffb300')+R(330,46,44,18,'#ffca28')+P('M352 4l8 17 19 2-14 13 4 19-17-10-17 10 4-19-14-13 19-2Z','#ff6f00')+kid(200,46,'#e53935')+kid(260,50,'#1e88e5')+kid(450,50,'#8e24aa')+kid(510,46,'#00897b')+tree(100,58)}
+ else{o+=P('M0 104V74Q150 50 330 80T704 66V104Z','#8bc34a')+tree(90,54,1.1)+tree(170,66,.8)+tree(540,56)+P('M250 104Q300 78 390 90T500 104Z','#4fc3f7')+kid(440,44,'#f4511e')+P('M300 40q10 -12 20 0q10 -12 20 0','none','#37474f',3);for(let i=0;i<9;i++){const x=200+i*48,y=94-(i%3)*5;o+=C(x,y,6,['#e91e63','#fdd835','#7e57c2'][i%3])+C(x,y,2,'#fff')}}
+ return `<svg class="pic" xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 704 104">${o}</svg>`;
+}
+function frame(){
+ const col=['#e91e63','#ffb300','#43a047','#1e88e5','#8e24aa'];
+ let o='<rect x="10" y="10" width="774" height="1102" rx="18" fill="none" stroke="#5e35b1" stroke-width="3"/><rect x="18" y="18" width="758" height="1086" rx="13" fill="none" stroke="#ffb300" stroke-width="2" stroke-dasharray="3 6"/>';
+ for(const [x,y] of [[20,20],[774,20],[20,1102],[774,1102]]){for(let a=0;a<6;a++)o+=`<circle cx="${x+10*Math.cos(a*1.047)}" cy="${y+10*Math.sin(a*1.047)}" r="7" fill="${col[a%5]}"/>`;o+=`<circle cx="${x}" cy="${y}" r="6" fill="#fff176"/>`}
+ for(let i=1;i<14;i++)o+=`<circle cx="${20+i*54}" cy="14" r="4" fill="${col[i%5]}"/><circle cx="${20+i*54}" cy="1108" r="4" fill="${col[(i+2)%5]}"/>`;
+ return `<svg class="frame" xmlns="http://www.w3.org/2000/svg" width="794" height="1122">${o}</svg>`;
+}
+const sec=(n,t,h,c)=>`<div class="sec c${c}"><h3>${n}. ${t}</h3>${h}</div>`;
+const page=h=>`<div class="page">${frame()}<div class="body" contenteditable="true" spellcheck="false">${h}</div></div>`;
+
+function build(){
+ const l=cur(), g=l.t, w=l.words, name=esc($('tn').value.trim()), s=esc($('sn').value.trim());
+ const d=$('dt').value?$('dt').value.split('-').reverse().join(' / '):'___ / ___ / 20___';
+ const los=[...document.querySelectorAll('#lolist input:checked')].map(i=>i.value);
+ const kind=TYPE[g].toLowerCase().replace('supplementary','story').replace('prose','lesson'), T=esc(l.title);
+ const obj={P:['read the passage with correct pronunciation and understanding','identify the main ideas and order of events','use new words in sentences of their own'],
+  M:['recite the poem with proper stress, rhythm and intonation','explain the meaning and message of the poem','identify rhyming words and poetic expressions'],
+  S:['read the story silently and follow the sequence of events','describe the characters and their actions','retell the story in their own words'],
+  D:['read the dialogues aloud with expression','understand the characters and setting of the play','act out a short scene with confidence']}[g];
+ const act={P:['models reading with pauses and stress','explains difficult words with examples','read aloud in turns and underline new words','answer oral questions and write the main points','list the events in order on a chart'],
+  M:['recites the poem twice with actions and rhythm','explains each stanza in simple English','repeat line by line and mark rhyming words','say the meaning of a favourite line','choral recitation and drawing a picture of one stanza'],
+  S:['narrates the story with voice changes and pictures','stops at key points to ask “What happens next?”','read silently and note characters and places','predict and retell events','make a story map with beginning, middle and end'],
+  D:['reads the opening scene and shows voice and gesture','explains the stage directions and characters','read the parts aloud with expression','practise dialogues in pairs','role play one scene, one group at a time']}[g];
+ const mc=[0,1].map(i=>{const o=[w[i][1],w[(i+1)%4][1],w[(i+2)%4][1]],r=(i+1)%3,x=o.map((_,j)=>o[(j+3-r)%3]);return `The word “<b>${w[i][0]}</b>” means: &nbsp;a) ${x[0]} &nbsp;b) ${x[1]} &nbsp;c) ${x[2]}`});
+ const nodes=[['#e53935',4,4,(l.by?'Writer / Source':'Lesson type'),esc(l.by||TYPE[g])],['#1e88e5',468,4,'New words',w.map(x=>x[0]).join(', ')],['#43a047',4,162,'Main ideas',ul(l.pts)],['#fb8c00',468,162,'Value / Life link',l.life]];
+ const map=`<div class="map"><svg xmlns="http://www.w3.org/2000/svg" width="704" height="284"><path d="M352 125L120 40M352 125L584 40M352 125L120 215M352 125L584 215" stroke="#7e57c2" stroke-width="3" fill="none"/></svg>${nodes.map(n=>`<div class="node" style="border-color:${n[0]};left:${n[1]}px;top:${n[2]}px"><b style="color:${n[0]}">${n[3]}</b><br>${n[4]}</div>`).join('')}<div class="hub">${T}</div></div>`;
+ const p1=`<div class="title">NOTES OF LESSON – ENGLISH</div><div class="sub">${esc($('sc').value)||'Tamil Nadu State Board • '+(l.c<8?'Term III':'2026 – 2027')}</div>
+ <span class="part">Part 1 : Basic Details</span><table>
+ <tr><th>Teacher</th><td>${name}</td><th>Date</th><td>${d}</td></tr>
+ <tr><th>Class &amp; Sec</th><td>${l.c} – ${s||'___'}</td><th>Subject</th><td>English</td></tr>
+ <tr><th>Unit</th><td>${l.u}</td><th>Sub-Topic</th><td>${TYPE[g]}</td></tr>
+ <tr><th>Lesson Title</th><td colspan="3"><b>${T}</b>${l.by?' – '+esc(l.by):''}</td></tr></table>
+ ${scene(l.scene)}<span class="part">Part 2 : Lesson Planning</span>
+ ${sec(1,'Learning Objectives / Outcomes',`The students will be able to:${ul(obj)}${los.map(n=>`<div><span class="lo">LO ${n}</span> – ${esc(LO[n])}</div>`).join('')}`,0)}
+ ${sec(2,'Prior Knowledge',ul(['Students can read simple English sentences and answer “Wh” questions.',`They have some everyday experience related to: <i>${l.q}</i>`]),1)}
+ ${sec(3,'Teaching Learning Materials (TLM)',ul([`Textbook, picture chart on “${T}”, flash cards of new words (${w.map(x=>x[0]).join(', ')})`,'Black board, coloured chalk, audio / video clip from the textbook QR code, dictionary']),2)}
+ ${sec(4,'Key Concepts',ul(l.pts)+`<div><b>New words:</b> ${w.map(x=>`<b>${x[0]}</b> – ${x[1]}`).join('; ')}</div>`,3)}`;
+ const p2=`<span class="part">Part 3 : Classroom Activities</span>
+ ${sec(5,'Introduction / Motivation',ul([`Greet the class and ask: <b>“${l.q}”</b>`,'Collect two or three answers and write key words on the board.',`Show the picture and ask students to guess what the ${kind} is about, then introduce <b>“${T}”</b>.`]),1)}
+ ${sec(6,'Mind Map / Concept Map',map,4)}
+ ${sec(7,'Teaching – Learning Activities',`<b>Teacher activities:</b>${ul(['The teacher '+act[0]+'.','The teacher '+act[1]+'.',`Introduces the new words with flash cards and sentences.`])}<b>Student activities:</b>${ul(['Students '+act[2]+'.','Students '+act[3]+'.','Note the new words and meanings in their notebooks.'])}<b>Group activities:</b>${ul([`Groups of five ${act[4]}.`,'Word game: one group says a meaning, another finds the word.','Each group presents its work; others give kind feedback.'])}`,0)}
+ ${scene(l.scene,704,104)}`;
+ const p3=`${sec(8,'Consolidation / Reinforcement',ul([`Recap “${T}” using the mind map.`,'Main points: '+l.pts.join('. ')+'.','Students say one new word and use it in a sentence.']),2)}
+ ${sec(9,'Life Application',`<div>${l.life}</div><div>Think and share: ${l.q}</div>`,4)}
+ <span class="part">Part 4 : Assessment and Follow-Up</span>
+ ${sec(10,'Evaluation',`<b>A. Choose the correct meaning</b><ol>${mc.map(x=>'<li>'+x+'</li>').join('')}</ol><b>B. Short answers</b><ol><li>What is the first main idea of this ${kind}?</li><li>What happens or what is said next?</li><li>Give the meaning of “${w[2][0]}” and use it in a sentence.</li></ol><b>C. Descriptive</b><div>Write about “${T}” in about ${l.c<8?'60':'100'} words. What do you learn from it?</div>`,0)}
+ ${sec(11,'Remedial Teaching',ul(['Re-read short lines slowly with the slow learners; pair them with a peer helper.',`Practise “${w[0][0]}” and “${w[1][0]}” with picture cards and simple sentences.`,'Ask easy one-word and True / False questions, and praise every attempt.']),3)}
+ ${sec(12,'Follow-Up Work / Assignment',ul([`Write the four new words with meanings and one sentence each.`,g=='M'?'Read the poem aloud at home and draw a picture for it.':`Draw a scene from the ${kind} and write three sentences about it.`,'Collect one picture or news item connected to the lesson.']),1)}
+ <span class="part">Part 5 : Teacher’s Note</span>
+ ${sec(13,'Teacher’s Reflection / Remarks','<div>Objectives achieved: Fully / Partly / Not yet</div><div>Participation: ______________________________________________</div><div>Change for next class: _______________________________________</div>',2)}
+ <div class="sign"><span>Teacher${name?' : '+name:''}</span><span>Head Master / Mistress</span></div><div class="credit">Created by Sudhan J</div>`;
+ $('pages').innerHTML=page(p1)+page(p2)+page(p3);
+ fit();
+}
+function fit(){
+ $('pages').style.transform='none';
+ document.querySelectorAll('.body').forEach(b=>{let f=16;b.style.fontSize=f+'px';while(b.scrollHeight>b.clientHeight&&f>11){f-=.25;b.style.fontSize=f+'px'}});
+ zoom();
+}
+function zoom(){const k=Math.min(1,($('holder').clientWidth)/794),p=$('pages');p.style.transform=`scale(${k})`;p.style.marginLeft=Math.max(0,($('holder').clientWidth-794*k)/2)+'px';$('holder').style.height=p.offsetHeight*k+'px'}
+function setLO(){const l=cur(),def=DEF[l.c][l.t];$('lolist').innerHTML=Object.keys(LO).filter(k=>(k.length==3?+k[0]:10)==l.c).map(k=>`<label><input type="checkbox" value="${k}"${def.includes(+k)?' checked':''}><span><b>${k}</b> ${esc(LO[k])}</span></label>`).join('')}
+function setLessons(){const c=+$('cl').value,u=+$('un').value;$('ls').innerHTML=L.map((l,i)=>[l,i]).filter(x=>x[0].c==c&&x[0].u==u).map(([l,i])=>`<option value="${i}">${TYPE[l.t]} – ${esc(l.title)}</option>`).join('');setLO();build()}
+function setUnits(){const c=+$('cl').value;$('un').innerHTML=[...new Set(L.filter(l=>l.c==c).map(l=>l.u))].map(u=>`<option value="${u}">Unit ${u}</option>`).join('');setLessons()}
+async function pdf(){
+ if(!window.html2canvas||!window.jspdf){$('msg').textContent='PDF tool did not load. In the next window choose “Save as PDF”.';window.print();return}
+ const btn=$('bPdf');btn.disabled=true;$('msg').textContent='Making PDF, please wait…';
+ const box=document.createElement('div');box.style.cssText='position:absolute;left:-10000px;top:0;width:794px';document.body.appendChild(box);
+ try{const doc=new window.jspdf.jsPDF({unit:'mm',format:'a4'});let i=0;
+  for(const p of document.querySelectorAll('#pages .page')){const c=p.cloneNode(true);c.style.margin=0;box.innerHTML='';box.appendChild(c);
+   const cv=await html2canvas(c,{scale:2,backgroundColor:'#fff',scrollX:0,scrollY:0,windowWidth:900});
+   if(i++)doc.addPage();doc.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)}
+  const l=cur();doc.save(`Std${l.c}_${l.title.replace(/[^A-Za-z0-9]+/g,'_').replace(/_+$/,'')}.pdf`);$('msg').textContent='PDF saved. Check your Downloads.'}
+ catch(e){$('msg').textContent='PDF failed. Use the Print button and choose “Save as PDF”.'}
+ box.remove();btn.disabled=false;
+}
+$('cl').innerHTML=[6,7,8,9,10].map(c=>`<option value="${c}">Class ${c}${c<8?' (Term 3)':''}</option>`).join('');
+const n=new Date();$('dt').value=`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;
+$('cl').onchange=setUnits;$('un').onchange=setLessons;$('ls').onchange=()=>{setLO();build()};
+['tn','sn','sc','dt'].forEach(i=>$(i).addEventListener('input',build));$('lolist').onchange=build;
+$('bGen').onclick=()=>{build();$('holder').scrollIntoView({behavior:'smooth'})};
+$('bPdf').onclick=pdf;$('bPrint').onclick=()=>window.print();
+window.addEventListener('resize',zoom);
+setUnits();
+</script></body></html>
