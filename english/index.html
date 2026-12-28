@@ -42,6 +42,7 @@ ul,ol{padding-left:20px}
 </style></head><body>
 <div id="panel">
 <h1>📘 English Notes of Lesson Maker (Std 6 – 10)</h1>
+<p style="text-align:center;font-weight:bold;color:#ad1457;margin:-6px 0 10px">Created by Sudhan J – Cell: 9943406416</p>
 <div class="g">
 <label>Teacher name<input id="tn" placeholder="Your name"></label>
 <label>Class<select id="cl"></select></label>
@@ -141,7 +142,7 @@ function build(){
  ${sec(12,'Follow-Up Work / Assignment',ul([`Write the four new words with meanings and one sentence each.`,g=='M'?'Read the poem aloud at home and draw a picture for it.':`Draw a scene from the ${kind} and write three sentences about it.`,'Collect one picture or news item connected to the lesson.']),1)}
  <span class="part">Part 5 : Teacher’s Note</span>
  ${sec(13,'Teacher’s Reflection / Remarks','<div>Objectives achieved: Fully / Partly / Not yet</div><div>Participation: ______________________________________________</div><div>Change for next class: _______________________________________</div>',2)}
- <div class="sign"><span>Teacher${name?' : '+name:''}</span><span>Head Master / Mistress</span></div><div class="credit">Created by Sudhan J</div>`;
+ <div class="sign"><span>Teacher${name?' : '+name:''}</span><span>Head Master / Mistress</span></div><div class="credit">Created by Sudhan J – Cell: 9943406416</div>`;
  $('pages').innerHTML=page(p1)+page(p2)+page(p3);
  fit();
 }
